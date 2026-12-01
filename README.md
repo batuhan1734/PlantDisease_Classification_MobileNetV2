@@ -71,3 +71,23 @@ True: Pepper__bell___Bacterial_spot
 ## 📜 License
 This project is for **academic and research purposes only.**  
 Dataset © Kaggle / PlantVillage, used under public license.
+
+## Where the classifier struggles
+
+The saved classification report covers 4,122 validation images. Tomato early blight has the lowest recall (0.895 across 200 images, 21 missed). Tomato target spot has the lowest precision (0.907 across predictions of that class, with 280 true examples). To identify the most frequent direction of confusion and inspect three affected files, run this cell after the notebook's evaluation cell.
+
+```python
+errors = cm.copy()
+np.fill_diagonal(errors, 0)
+actual, predicted = np.unravel_index(errors.argmax(), errors.shape)
+if errors[actual, predicted]:
+    print(target_names[actual], "→", target_names[predicted],
+          int(errors[actual, predicted]), "of", int(cm[actual].sum()))
+    indices = np.flatnonzero((y_true == actual) & (y_pred == predicted))
+    for idx in indices[:3]:
+        plt.figure(figsize=(3, 3))
+        plt.imshow(plt.imread(val_gen.filepaths[idx]))
+        plt.title(f"{target_names[actual]} → {target_names[predicted]}")
+        plt.axis("off")
+        plt.show()
+```
